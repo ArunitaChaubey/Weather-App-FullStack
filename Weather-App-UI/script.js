@@ -195,7 +195,7 @@ function showError(message) {
         <div class="error">
             <h3>Error loading weather data</h3>
             <p>${message}</p>
-            <button onclick="loadWeatherData()">Try Again</button>
+            <button onclick="refreshCurrentSearch()">Try Again</button>
         </div>
     `;
 }
@@ -228,20 +228,26 @@ function buildApiUrl(city, days) {
  * @returns {Object} Validation result
  */
 function validateInputs(city, days) {
+
     const errors = [];
-    
-    if (!city || city.trim().length === 0) {
-        errors.push('City name is required');
+
+    city = city ? city.trim() : "";
+
+    days = Number(days);
+
+    if (city.length === 0) {
+        errors.push("City name is required");
     }
-    
-    if (!days || days < 1 || days > 14) {
-        errors.push('Days must be between 1 and 14');
+
+    if (isNaN(days) || days < 1 || days > 14) {
+        errors.push("Days must be between 1 and 14");
     }
-    
+
     return {
         isValid: errors.length === 0,
         errors: errors
     };
+
 }
 
 /**
@@ -251,6 +257,10 @@ function validateInputs(city, days) {
  */
 async function loadWeatherData(city, days) {
     try {
+        console.log({
+    city,
+    days
+    });
         // Validate inputs
         const validation = validateInputs(city, days);
         if (!validation.isValid) {
@@ -290,7 +300,7 @@ async function loadWeatherData(city, days) {
         let errorMessage = 'Unable to fetch weather data. ';
         
         if (error.message.includes('fetch') || error.message.includes('NetworkError')) {
-            errorMessage += 'Please check if the weather service is running on localhost:8080.';
+            errorMessage += 'Please check if the weather service is running on localhost:8081.';
         } else if (error.message.includes('HTTP error')) {
             errorMessage += `Server responded with error: ${error.message}`;
         } else {
@@ -308,9 +318,23 @@ async function loadWeatherData(city, days) {
  * Refresh current search
  */
 function refreshCurrentSearch() {
-    if (currentSearch.city) {
-        loadWeatherData(currentSearch.city, currentSearch.days);
+
+    if (currentSearch.city && currentSearch.days) {
+
+        loadWeatherData(
+            currentSearch.city,
+            currentSearch.days
+        );
+
+    } else {
+
+        const city = document.getElementById("city-input").value.trim();
+        const days = parseInt(document.getElementById("days-input").value);
+
+        loadWeatherData(city, days);
+
     }
+
 }
 
 /**
@@ -318,15 +342,23 @@ function refreshCurrentSearch() {
  * @param {Event} event - Form submit event
  */
 function handleFormSubmit(event) {
+
     event.preventDefault();
-    
-    const cityInput = document.getElementById('city-input');
-    const daysInput = document.getElementById('days-input');
-    
-    const city = cityInput.value.trim();
-    const days = parseInt(daysInput.value);
-    
+
+    const city = document
+        .getElementById("city-input")
+        .value
+        .trim();
+
+    const days = parseInt(
+        document.getElementById("days-input").value
+    );
+
+    console.log("City:", city);
+    console.log("Days:", days);
+
     loadWeatherData(city, days);
+
 }
 
 /**
